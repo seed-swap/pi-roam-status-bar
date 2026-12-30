@@ -1,0 +1,231 @@
+/*
+ * Status bar under the session composer (`ComposerParts` `below` slot).
+ * Styled strictly with Elanor semantic design tokens so light/dark themes, contrast preferences, and forced colors
+ * work natively. Aligns flush with the composer frame on desktop (`--transcript-composer-hang-inset`) and hides cleanly
+ * when empty or when a touch keyboard is open.
+ */
+
+/* The composer determines the width; even an unshrinkable contribution must not widen or scroll the session. */
+.bar {
+	display: flex;
+	flex: 0 1 auto;
+	flex-wrap: wrap;
+	contain: inline-size;
+	box-sizing: border-box;
+	overflow: clip;
+	align-items: center;
+	justify-content: space-between;
+	gap: 2px var(--semantic-dimension-space-control-gap-small);
+	inline-size: calc(100% + 2 * var(--transcript-composer-hang-inset, 0px));
+	min-inline-size: 0;
+	margin-inline: calc(-1 * var(--transcript-composer-hang-inset, 0px));
+	padding-block: 3px;
+	padding-inline: 10px;
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-secondary);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Hide the bar container entirely when no zone has rendered content (e.g., session working nowhere with no pushed items). */
+.bar:not(:has([data-status-zone] > *)) {
+	display: none;
+}
+
+/* Match Pi Roam's composer footer rule: hide the bar while a touch device's on-screen keyboard is open. */
+@media (pointer: coarse) and (not (any-pointer: fine)) {
+	[data-composer][data-keyboard-up]:has([data-composer-field]:focus-within) ~ [data-composer-below] .bar {
+		display: none;
+	}
+}
+
+.zone {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.zone:empty {
+	display: none;
+}
+
+.start {
+	/* Keep space for the path and branch, even if that moves the other zones to a new line. */
+	flex: 1 1 10rem;
+}
+
+.center,
+.end {
+	flex-wrap: wrap;
+}
+
+.center {
+	justify-content: center;
+}
+
+.end {
+	justify-content: flex-end;
+	margin-inline-start: auto;
+}
+
+/* Let a contributed item fit within its zone without imposing a size on its siblings. */
+.zone > * {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+/* Individual segment inside a zone (button or static span). */
+.segment {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	padding-block: 2px;
+	padding-inline: 4px;
+	border: var(--semantic-dimension-border-width-default) solid transparent;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: 1.35;
+	white-space: nowrap;
+}
+
+.interactive {
+	cursor: pointer;
+	background: transparent;
+	transition:
+		background-color var(--semantic-transition-feedback),
+		color var(--semantic-transition-feedback);
+}
+
+@media (hover: hover) {
+	.interactive:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.interactive:active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+	color: var(--semantic-color-text-primary);
+}
+
+.interactive:focus-visible {
+	border-color: var(--semantic-color-focus-ring);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.icon {
+	flex: none;
+	inline-size: 14px;
+	block-size: 14px;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.iconDirty {
+	color: var(--semantic-color-icon-warning);
+}
+
+/* Both halves shrink. The prefix paints an ellipsis; the suffix clips from its start without reversing text. */
+.label {
+	display: inline-flex;
+	min-inline-size: 0;
+	white-space: pre;
+}
+
+.label > span {
+	min-inline-size: 0;
+	overflow: hidden;
+}
+
+.prefix {
+	text-overflow: ellipsis;
+}
+
+.suffix {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.path,
+.branch {
+	font-family: var(--semantic-typography-code-secondary-font-family);
+}
+
+/* An unusually long branch name should not squeeze the working directory out of the start zone. */
+.branch {
+	max-inline-size: 30ch;
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
+}
+
+/* Highlight dirty `*` clearly right after the branch name. */
+.dirty {
+	flex: none;
+	margin-inline-start: -3px;
+	color: var(--semantic-color-text-warning);
+	font-family: var(--semantic-typography-code-secondary-font-family);
+	font-weight: 700;
+}
+
+/* Server-pushed dynamic status pills with semantic tones. */
+.pill {
+	padding-inline: 7px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-background-surface);
+	border-color: var(--semantic-color-border-secondary);
+	color: var(--semantic-color-text-primary);
+}
+
+/* A long pushed label shouldn't claim the whole row before the other chips can lay out. */
+.pill > .label {
+	max-inline-size: 24ch;
+}
+
+.pill[data-tone="neutral"] {
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-secondary);
+}
+
+.pill[data-tone="info"] {
+	border-color: transparent;
+	background: var(--semantic-color-background-fill-secondary-information);
+	color: var(--semantic-color-text-on-secondary-fill-information);
+}
+
+.pill[data-tone="success"] {
+	border-color: transparent;
+	background: var(--semantic-color-background-fill-secondary-positive);
+	color: var(--semantic-color-text-on-secondary-fill-positive);
+}
+
+.pill[data-tone="warning"] {
+	border-color: transparent;
+	background: var(--semantic-color-background-fill-secondary-warning);
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.pill[data-tone="danger"] {
+	border-color: transparent;
+	background: var(--semantic-color-background-fill-secondary-negative);
+	color: var(--semantic-color-text-on-secondary-fill-negative);
+}
+
+@media (forced-colors: active) {
+	.bar {
+		border-color: CanvasText;
+	}
+
+	.interactive:focus-visible {
+		outline-color: Highlight;
+	}
+}

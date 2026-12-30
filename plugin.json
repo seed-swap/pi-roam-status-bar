@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "janbam.statusbar",
+	"version": "0.1.0",
+	"title": "Status Bar",
+	"description": "Extensible status bar below the session composer showing the truncated working directory, current Git branch with dirty indicator, and custom segments from plugins and agents.",
+	"icon": "layers",
+	"requires": ["pi.environments", "pi.harness", "pi.sessions", "pi.transcript"]
+}
